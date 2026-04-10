@@ -2,7 +2,8 @@
 let currentState = [];       // Array of length 9, storing tile numbers 0–8
 let tileElements = [];       // DOM elements for each tile
 let tileImgUrls = [];        // URLs returned from the server
-let blankIndex = 8;          // Always treat index 8 as the initial blank
+const INITIAL_BLANK_INDEX = 2; // Top-right corner
+let blankIndex = INITIAL_BLANK_INDEX;
 let animationTimer = null;
 let isBusy = false;
 
@@ -86,9 +87,9 @@ function loadPresetPuzzle() {
 }
 
 function initializePuzzle(urls) {
-  // Reset state: solved order: [1,2,3,4,5,6,7,8,0]
-  currentState = [1,2,3,4,5,6,7,8,0];
-  blankIndex = 8;
+  // Initial order with blank at top-right.
+  currentState = [1,2,0,3,4,5,6,7,8];
+  blankIndex = INITIAL_BLANK_INDEX;
   const container = document.getElementById("puzzleContainer");
   container.innerHTML = ""; // clear
   tileElements = [];
@@ -98,7 +99,7 @@ function initializePuzzle(urls) {
     const tileDiv = document.createElement("div");
     tileDiv.classList.add("puzzle-tile");
     tileDiv.dataset.index = i;
-    if (i === 8) {
+    if (i === INITIAL_BLANK_INDEX) {
       tileDiv.classList.add("blank");
     } else {
       const img = document.createElement("img");

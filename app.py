@@ -1,6 +1,7 @@
 # app.py
 
 import os
+import hashlib
 from urllib.request import urlopen
 from flask import Flask, render_template, url_for, jsonify, request
 from PIL import Image
@@ -9,8 +10,7 @@ from solver import astar, bfs, dfs
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
-PRESET_IMAGE_URL = "https://firebasestorage.googleapis.com/v0/b/cloud-profiler-demo-399610.appspot.com/o/PartnerImage%2FS%26D.jpg?alt=media&token=29b51357-e884-4ccb-badf-dab8f16ef915"
-PRESET_CACHE_NAME = "preset_source.jpg"
+PRESET_IMAGE_URL = "https://firebasestorage.googleapis.com/v0/b/cloud-profiler-demo-399610.appspot.com/o/PartnerImage%2FA-D.jpg?alt=media&token=7b2a6ddc-05c5-4d27-982a-258ce6ca6d95"
 
 app = Flask(__name__)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
@@ -21,7 +21,9 @@ if not os.path.exists(UPLOAD_FOLDER):
 
 def resolve_preset_image_path():
     """Download preset image from URL and return local cache path."""
-    cache_path = os.path.join(UPLOAD_FOLDER, PRESET_CACHE_NAME)
+    # Cache filename includes URL hash so URL changes invalidate old cache automatically.
+    url_hash = hashlib.md5(PRESET_IMAGE_URL.encode("utf-8")).hexdigest()[:10]
+    cache_path = os.path.join(UPLOAD_FOLDER, f"preset_source_{url_hash}.jpg")
 
     # Reuse cache if already downloaded in this runtime.
     if os.path.exists(cache_path):
@@ -60,9 +62,9 @@ def slice_image_to_tiles(image_path):
             tile_rgb = cv2.cvtColor(tile, cv2.COLOR_BGR2RGB)
             pil_tile = Image.fromarray(tile_rgb)
             tiles.append(pil_tile)
-    # Make the last tile (bottom-right) a blank white square
+    # Make the top-right tile a blank white square
     blank = Image.new("RGB", (tile_size, tile_size), color=(255, 255, 255))
-    tiles[-1] = blank
+    tiles[2] = blank
     return tiles
 
 @app.route("/")

@@ -20,6 +20,7 @@ A modern web-based 8-puzzle solver that allows users to upload custom images, au
    ```
    pip install -r requirements.txt
    ```
+   * For Python 3.14+, requirements use a newer Pillow build automatically.
 3. **Run the application**:  
    ```
    python app.py
